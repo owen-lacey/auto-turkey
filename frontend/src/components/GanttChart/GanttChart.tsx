@@ -16,7 +16,11 @@ export function GanttChart({ schedule, currentTime, onTaskComplete }: GanttChart
   const dinnerTime = useMemo(() => new Date(schedule.dinnerTime), [schedule.dinnerTime]);
 
   // Calculate time range: find earliest task start, end at dinner time
+  // Add 2 hours of padding before the first task so user can see the run-up
   const timeRange = useMemo(() => {
+    const PADDING_HOURS = 2;
+    const paddingMs = PADDING_HOURS * 60 * 60 * 1000;
+
     if (schedule.scheduledTasks.length === 0) {
       // Default to 4 hours before dinner
       const start = new Date(dinnerTime.getTime() - 4 * 60 * 60 * 1000);
@@ -28,7 +32,10 @@ export function GanttChart({ schedule, currentTime, onTaskComplete }: GanttChart
       return taskStart < min ? taskStart : min;
     }, new Date(schedule.scheduledTasks[0].startTime));
 
-    return { start: earliestStart, end: dinnerTime };
+    // Add padding before the earliest task
+    const paddedStart = new Date(earliestStart.getTime() - paddingMs);
+
+    return { start: paddedStart, end: dinnerTime };
   }, [schedule.scheduledTasks, dinnerTime]);
 
   // Group tasks by machine
