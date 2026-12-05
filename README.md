@@ -6,73 +6,58 @@ A Christmas dinner scheduling optimizer that helps you coordinate cooking multip
 
 ## Architecture
 
+There is no backend. Supabase stores only **facts** (dinner time, task starts and finishes, claims, cooks, nudge acknowledgements). Every device solves the schedule itself from those facts, and the solve is deterministic, so every device shows the same plan.
+
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│                         Frontend (React)                         │
-└─────────────────────────────┬───────────────────────────────────┘
-                              │ REST API
-                              ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                      Backend (ASP.NET Core)                      │
-│                                                                  │
-│  ┌────────────────────────┐      ┌───────────────────────────┐  │
-│  │   Schedule Optimizer   │      │      SQLite Database      │  │
-│  │  (OR-Tools CP-SAT)     │      │  (settings, task state)   │  │
-│  └────────────────────────┘      └───────────────────────────┘  │
-│              │                                                   │
-│              ▼                                                   │
-│  ┌──────────────────────────────────────────────────────────┐   │
-│  │                      dishes.json                          │   │
-│  │         (Machine definitions + Dish configurations)       │   │
-│  └──────────────────────────────────────────────────────────┘   │
-└─────────────────────────────────────────────────────────────────┘
+ Tablet (/)            Phone (/me)           Phone (/me)
+ ┌───────────────┐    ┌───────────────┐    ┌───────────────┐
+ │ facts ─► solve│    │ facts ─► solve│    │ facts ─► solve│
+ │  (cpsat-js)   │    │  (cpsat-js)   │    │  (cpsat-js)   │
+ └──────┬────────┘    └──────┬────────┘    └──────┬────────┘
+        │   read / write facts + Realtime changes │
+        └──────────────────┬──────────────────────┘
+                           ▼
+              Supabase (autoturkey_* tables)
 ```
+
+- **Frontend**: Vite + React, deployed as a static site (see `frontend/vercel.json`).
+- **Solver**: [cpsat-js](https://github.com/owen-lacey/cpsat-js) (CP-SAT compiled to WebAssembly, single worker) in a Web Worker: `frontend/src/solver/`.
+- **Sync**: one Supabase Realtime channel on the `autoturkey_*` tables; any change refetches the facts and re-solves.
+- **Config**: `frontend/src/data/dishes.json` (machines and dishes).
+- **Specs**: `specs/003-family-collaboration/`.
 
 ## Getting Started
 
 ### Prerequisites
 
-- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
 - [Node.js](https://nodejs.org/) (v18+ recommended)
+- A Supabase project with the `autoturkey_*` tables: run `supabase/migrations/20261205170000_autoturkey.sql` (safe to re-run)
 
-### Clone the Repository
-
-```bash
-git clone https://github.com/YOUR_USERNAME/auto-turkey.git
-cd auto-turkey
-```
-
-### Run the Backend
-
-```bash
-cd backend/AutoTurkey.Api
-dotnet run
-```
-
-The API will start on `http://localhost:5062`.
-
-### Run the Frontend
-
-In a separate terminal:
+### Run
 
 ```bash
 cd frontend
 npm install
+cp .env.example .env.local   # then set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY
 npm run dev
 ```
 
-The frontend will start on `http://localhost:5173`.
+The app starts on `http://localhost:5173`. Open `/` for the tablet Gantt chart and `/me` on a phone.
 
-### Generate Your Schedule
+Other scripts: `npm test`, `npm run lint`, `npm run build`.
 
-1. Open the app in your browser at `http://localhost:5173`
-2. Set your desired dinner time using the time picker
-3. **Click "Generate Schedule"** to create an optimized cooking timeline
-4. Follow the Gantt chart for timed tasks and check off prep tasks as you complete them
+### Use it
+
+1. Enter your name on first visit (stored on the device, attached to everything you do).
+2. Set the dinner time. Everyone's plan is calculated from it.
+3. On a phone (`/me`), tap Start and Done as you cook, claim dishes, and set who cooks what.
+4. Leave a tablet on `/`. It shows the Gantt chart and nudges when a task is due to start.
+
+If something starts late, the plan for everything not yet started is recalculated. If dinner can no longer be met, every device shows the earliest achievable time (information only).
 
 ## Customizing Your Menu
 
-The menu and kitchen setup are configured in `backend/AutoTurkey.Api/Data/dishes.json`.
+The menu and kitchen setup are configured in `frontend/src/data/dishes.json`.
 
 ### Structure
 
@@ -137,29 +122,23 @@ Tasks within a dish are scheduled **sequentially** - each task starts after the 
 
 ## How the Optimizer Works
 
-The scheduler uses [Google OR-Tools](https://developers.google.com/optimization) CP-SAT constraint solver to find an optimal cooking schedule.
+The scheduler uses the [CP-SAT](https://developers.google.com/optimization) constraint solver (via cpsat-js) to find a cooking schedule.
 
 ### Objective
 
-**Push all tasks as late as possible** while still finishing by dinner time. This ensures:
-- Food is freshly cooked when served
-- You're not waiting around with finished dishes going cold
-- Maximum flexibility in case things run over
+**Push all tasks as late as possible** while still finishing by dinner time. Maximise the earliest start first, then the sum of all starts, so tasks off the critical path also run as late as possible and the plan doesn't jump around on a re-solve.
 
 ### Constraints
 
 1. **Machine capacity**: Each machine can only handle `maxCapacity` items at once (e.g., 2 trays in an oven)
-2. **Task sequence**: Tasks within a dish must run in order (you can't glaze the gammon before roasting it)
-3. **Deadline**: Everything must finish by dinner time
+2. **Task sequence**: Tasks within a dish run in order, unless the later task has already started
+3. **Deadline**: Everything unfinished ends by dinner time
+4. **Real progress**: Done tasks are fixed to their real times, started tasks to their real start, and unstarted tasks can't begin before the latest recorded change (the shared "now", so every device agrees)
 
 ### How It Works
 
 1. Creates time interval variables for each cooking task
-2. Expands multi-capacity machines into virtual instances (e.g., "Hob #1", "Hob #2", etc.)
-3. Adds no-overlap constraints so tasks don't conflict on the same machine instance
-4. Adds precedence constraints to enforce task ordering within dishes
-5. Maximizes the minimum start time across all tasks (pushes everything late)
-6. Solves and maps results back to real clock times relative to your dinner time
-
-The result is a Gantt chart showing exactly when to start each cooking task across all your kitchen equipment.
-
+2. Expands multi-capacity machines into one optional interval per copy (e.g., "Hob #1"-"Hob #4"), exactly one present
+3. Adds no-overlap constraints per machine copy and precedence constraints per dish
+4. Maximises the earliest start, then the sum of starts
+5. If dinner can't be met, re-solves to minimise the latest end, and plans for that earliest achievable dinner instead (never written to the database)

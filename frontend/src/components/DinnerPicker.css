@@ -1,0 +1,31 @@
+.dinner-picker {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.dinner-time-input {
+  min-height: 48px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--accent-orange);
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  padding: 0 0.5rem;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.dinner-time-input:hover,
+.dinner-time-input:focus {
+  outline: none;
+  border-color: var(--accent-orange);
+  box-shadow: 0 0 0 3px rgba(240, 136, 62, 0.2);
+}
+
+.dinner-time-input::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+  cursor: pointer;
+}
