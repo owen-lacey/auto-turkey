@@ -1,8 +1,52 @@
+.gantt-scroll {
+  position: relative;
+  min-width: 0;
+}
+
+/* Blurred edges show there is more chart to scroll to. */
+.gantt-scroll::before,
+.gantt-scroll::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 20;
+  width: 2.5rem;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  backdrop-filter: blur(3px);
+}
+
+.gantt-scroll::before {
+  left: 0;
+  border-radius: 12px 0 0 12px;
+  background: linear-gradient(to right, var(--gantt-bg), transparent);
+  mask-image: linear-gradient(to right, #000, transparent);
+}
+
+.gantt-scroll::after {
+  right: 0;
+  border-radius: 0 12px 12px 0;
+  background: linear-gradient(to left, var(--gantt-bg), transparent);
+  mask-image: linear-gradient(to left, #000, transparent);
+}
+
+.gantt-scroll.fade-left::before,
+.gantt-scroll.fade-right::after {
+  opacity: 1;
+}
+
 .gantt-chart {
-  background: #1a1d23;
+  background: var(--gantt-bg);
   border-radius: 12px;
   padding: 1rem;
   overflow-x: auto;
+}
+
+/* Keeps each hour wide enough to read; narrow screens scroll. */
+.gantt-canvas {
+  min-width: calc(var(--gantt-label-width) + var(--gantt-hours) * 5rem);
 }
 
 .gantt-header {
@@ -168,7 +212,7 @@
   font-size: 0.625rem;
   font-weight: 600;
   color: #f85149;
-  background: #1a1d23;
+  background: var(--gantt-bg);
   padding: 2px 6px;
   border-radius: 4px;
   text-transform: uppercase;

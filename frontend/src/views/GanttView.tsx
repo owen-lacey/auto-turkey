@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import { MachineRow, TimeMarker } from '../components/GanttChart';
 import { getDishColor } from '../components/GanttChart/dishColors';
 import { catalog } from '../data/catalog';
+import { useScrollEdges } from '../hooks/useScrollEdges';
 import { formatTime } from '../lib/time';
 import type { PlannedTask, SolvedPlan } from '../types';
 import type { ViewProps } from './viewProps';
@@ -65,41 +66,47 @@ export function GanttView({ facts, plan, now }: ViewProps) {
   const rows = useMemo(() => groupByMachine(plan.tasks), [plan.tasks]);
   const labels = useMemo(() => hourLabels(timeRange), [timeRange]);
   const totalMs = timeRange.end.getTime() - timeRange.start.getTime();
+  const { ref, edges, onScroll } = useScrollEdges<HTMLDivElement>();
+  const fade = `${edges.left ? 'fade-left' : ''} ${edges.right ? 'fade-right' : ''}`;
 
   return (
     <section className="gantt-view">
-      <div className="gantt-chart">
-        <div className="gantt-header">
-          <div className="machine-label-header">Resource</div>
-          <div className="timeline-header">
-            {labels.map((time) => (
-              <div
-                key={time.getTime()}
-                className="time-label"
-                style={{ left: `${((time.getTime() - timeRange.start.getTime()) / totalMs) * 100}%` }}
-              >
-                {formatTime(time)}
+      <div className={`gantt-scroll ${fade}`}>
+        <div className="gantt-chart" ref={ref} onScroll={onScroll}>
+          <div className="gantt-canvas" style={{ '--gantt-hours': totalMs / HOUR_MS } as CSSProperties}>
+            <div className="gantt-header">
+              <div className="machine-label-header">Resource</div>
+              <div className="timeline-header">
+                {labels.map((time) => (
+                  <div
+                    key={time.getTime()}
+                    className="time-label"
+                    style={{ left: `${((time.getTime() - timeRange.start.getTime()) / totalMs) * 100}%` }}
+                  >
+                    {formatTime(time)}
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-        </div>
+            </div>
 
-        <div className="gantt-body">
-          {rows.map(([machine, tasks]) => (
-            <MachineRow
-              key={machine}
-              machineName={machine}
-              tasks={tasks}
-              timeRange={timeRange}
-              now={now}
-              facts={facts}
-              hoveredDish={hoveredDish}
-              onHoverDish={setHoveredDish}
-            />
-          ))}
+            <div className="gantt-body">
+              {rows.map(([machine, tasks]) => (
+                <MachineRow
+                  key={machine}
+                  machineName={machine}
+                  tasks={tasks}
+                  timeRange={timeRange}
+                  now={now}
+                  facts={facts}
+                  hoveredDish={hoveredDish}
+                  onHoverDish={setHoveredDish}
+                />
+              ))}
 
-          <div className="time-marker-container">
-            <TimeMarker currentTime={now} timeRange={timeRange} />
+              <div className="time-marker-container">
+                <TimeMarker currentTime={now} timeRange={timeRange} />
+              </div>
+            </div>
           </div>
         </div>
       </div>

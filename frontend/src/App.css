@@ -13,6 +13,7 @@
   --border-color: #30363d;
   --accent-blue: #58a6ff;
   --gantt-label-width: 110px;
+  --gantt-bg: #1a1d23;
 }
 
 * {
