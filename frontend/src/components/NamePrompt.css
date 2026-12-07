@@ -6,7 +6,7 @@
   align-items: center;
   justify-content: center;
   padding: 1rem;
-  background: var(--bg-primary);
+  background: rgba(0, 0, 0, 0.6);
 }
 
 .name-prompt-card {
@@ -21,8 +21,14 @@
   border-radius: 12px;
 }
 
-.name-prompt-card h1 {
-  font-size: 1.75rem;
+.name-prompt-card h2 {
+  font-size: 1.5rem;
+}
+
+.name-prompt-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
 }
 
 .name-prompt-card p {

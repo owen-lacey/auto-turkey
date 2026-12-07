@@ -6,7 +6,7 @@ export interface ViewProps {
   plan: SolvedPlan;
   /** The wall clock, ticking every 15 seconds. */
   now: Date;
-  /** The user's name. */
-  name: string;
+  /** The user's name, if given. */
+  name: string | null;
   actions: Actions;
 }

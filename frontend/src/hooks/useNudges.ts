@@ -5,8 +5,8 @@ import type { Facts, PlannedTask } from '../types';
 
 export interface NudgeAudience {
   device: 'tablet' | 'phone';
-  /** The user's name; only a phone looks at it. */
-  name: string;
+  /** The user's name, if given; only a phone looks at it. */
+  name: string | null;
 }
 
 /**

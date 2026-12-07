@@ -1,11 +1,11 @@
-import { useState, type FormEvent } from 'react';
+import { UserRound } from 'lucide-react';
 import type { TabletView } from '../Kitchen';
 import { DinnerPicker } from './DinnerPicker';
 import './Header.css';
 
 interface HeaderProps {
-  name: string;
-  onRename: (name: string) => void;
+  name: string | null;
+  onAskName: () => void;
   dinnerTime: Date | null;
   onSetDinner: (at: Date) => void;
   /** The tablet view shown; null hides the toggle. */
@@ -13,32 +13,18 @@ interface HeaderProps {
   onViewChange: (view: TabletView) => void;
 }
 
-function NameBadge({ name, onRename }: Pick<HeaderProps, 'name' | 'onRename'>) {
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState(name);
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    onRename(draft);
-    setEditing(false);
-  };
-
-  if (!editing) {
-    return (
-      <button type="button" className="name-badge" onClick={() => setEditing(true)} title="Change your name">
-        {name}
-      </button>
-    );
-  }
+function NameBadge({ name, onAskName }: Pick<HeaderProps, 'name' | 'onAskName'>) {
   return (
-    <form className="name-badge-form" onSubmit={submit}>
-      <input value={draft} onChange={(e) => setDraft(e.target.value)} aria-label="Your name" autoFocus />
-      <button type="submit" className="btn btn-primary" disabled={!draft.trim()}>
-        Save
-      </button>
-      <button type="button" className="btn btn-secondary" onClick={() => setEditing(false)}>
-        Cancel
-      </button>
-    </form>
+    <button
+      type="button"
+      className="name-badge"
+      onClick={onAskName}
+      title={name ? 'Change your name' : 'Say who you are'}
+      aria-label={name ? `You are ${name}. Change your name` : 'Say who you are'}
+    >
+      <UserRound aria-hidden size={20} />
+      {name}
+    </button>
   );
 }
 
@@ -65,12 +51,12 @@ function ViewToggle({ view, onViewChange }: { view: TabletView; onViewChange: (v
   );
 }
 
-export function Header({ name, onRename, dinnerTime, onSetDinner, view, onViewChange }: HeaderProps) {
+export function Header({ name, onAskName, dinnerTime, onSetDinner, view, onViewChange }: HeaderProps) {
   return (
     <header className="app-header">
       <div className="header-content">
         <h1>Auto-Turkey</h1>
-        <NameBadge name={name} onRename={onRename} />
+        <NameBadge name={name} onAskName={onAskName} />
         {view && <ViewToggle view={view} onViewChange={onViewChange} />}
       </div>
       {dinnerTime && (

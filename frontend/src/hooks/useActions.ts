@@ -20,8 +20,11 @@ export interface Actions {
   setCook: (dishName: string, cook: string | null) => Promise<void>;
 }
 
-/** Writes facts as `name`, then refetches. A failed write is reported, not swallowed. */
-export function useActions(name: string, refresh: () => Promise<void>) {
+/**
+ * Writes facts as `name`, then refetches. A failed write is reported, not swallowed.
+ * Without a name, a write first asks for one, and is dropped if none is given.
+ */
+export function useActions(name: string | null, askName: () => Promise<string | null>, refresh: () => Promise<void>) {
   const [error, setError] = useState<string | null>(null);
 
   const actions = useMemo<Actions>(() => {
@@ -34,16 +37,20 @@ export function useActions(name: string, refresh: () => Promise<void>) {
         setError(String(e));
       }
     };
+    const named = async (write: (by: string) => Promise<void>) => {
+      const by = name ?? (await askName());
+      if (by) await run(() => write(by));
+    };
     return {
-      setDinner: (at) => run(() => setDinnerTime(at, name)),
-      start: (key, at) => run(() => startTask(key, name, at)),
-      finish: (key, at) => run(() => finishTask(key, name, at)),
+      setDinner: (at) => named((by) => setDinnerTime(at, by)),
+      start: (key, at) => named((by) => startTask(key, by, at)),
+      finish: (key, at) => named((by) => finishTask(key, by, at)),
       undo: (key, status) => run(() => (status === 'done' ? undoDone(key) : undoStart(key))),
       acknowledge: (key) => run(() => acknowledgeNudge(key, new Date())),
-      claim: (dishName, by) => run(() => setDishFields(dishName, { claimed_by: by }, name)),
-      setCook: (dishName, cook) => run(() => setDishFields(dishName, { cook }, name)),
+      claim: (dishName, claimedBy) => named((by) => setDishFields(dishName, { claimed_by: claimedBy }, by)),
+      setCook: (dishName, cook) => named((by) => setDishFields(dishName, { cook }, by)),
     };
-  }, [name, refresh]);
+  }, [name, askName, refresh]);
 
   return { actions, error, clearError: () => setError(null) };
 }

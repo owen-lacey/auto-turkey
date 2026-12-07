@@ -4,7 +4,7 @@ import './NamePicker.css';
 interface NamePickerProps {
   label: string;
   value: string | null;
-  me: string;
+  me: string | null;
   known: string[];
   onChange: (value: string | null) => void;
 }
@@ -38,9 +38,11 @@ export function NamePicker({ label, value, me, known, onChange }: NamePickerProp
       </button>
       {open && (
         <div className="name-picker-panel">
-          <button type="button" className="name-option" onClick={() => choose(me)}>
-            Me ({me})
-          </button>
+          {me && (
+            <button type="button" className="name-option" onClick={() => choose(me)}>
+              Me ({me})
+            </button>
+          )}
           {others.map((n) => (
             <button key={n} type="button" className="name-option" onClick={() => choose(n)}>
               {n}

@@ -22,29 +22,17 @@
 }
 
 .name-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 48px;
   min-height: 48px;
-  padding: 0 1rem;
+  padding: 0 0.875rem;
   color: var(--text-primary);
   background: var(--bg-tertiary);
   border: 1px solid var(--border-color);
   border-radius: 100px;
-}
-
-.name-badge-form {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.name-badge-form input {
-  min-height: 48px;
-  width: 9rem;
-  padding: 0 0.75rem;
-  font: inherit;
-  color: var(--text-primary);
-  background: var(--bg-tertiary);
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
 }
 
 .dinner-info {

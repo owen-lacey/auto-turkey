@@ -1,8 +1,10 @@
 import { DinnerPicker } from './components/DinnerPicker';
+import { NamePrompt } from './components/NamePrompt';
 import { EarliestDinnerBanner } from './components/EarliestDinnerBanner';
 import { Header } from './components/Header';
 import { NudgeModal } from './components/NudgeModal';
 import { useState } from 'react';
+import { useIdentity } from './hooks/useIdentity';
 import { useKitchen } from './hooks/useKitchen';
 import type { Facts } from './types';
 import { DishListView } from './views/DishListView';
@@ -33,14 +35,14 @@ function Loading({ what }: { what: string }) {
   );
 }
 
-function Main({ kitchen, name, view }: { kitchen: KitchenState; name: string; view: TabletView }) {
+function Main({ kitchen, name, view }: { kitchen: KitchenState; name: string | null; view: TabletView }) {
   const { facts, factsError } = kitchen;
   if (!facts) return factsError ? <Notice title="Can't reach the shared kitchen" detail={factsError} /> : <Loading what="Loading…" />;
   if (!isPhone && view === 'dishes') return <DishListView facts={facts} />;
   return <Schedule kitchen={kitchen} facts={facts} name={name} />;
 }
 
-function Schedule({ kitchen, facts, name }: { kitchen: KitchenState; facts: Facts; name: string }) {
+function Schedule({ kitchen, facts, name }: { kitchen: KitchenState; facts: Facts; name: string | null }) {
   const { plan, planError, solved, now, actions } = kitchen;
   if (!facts.dinnerTime) {
     return (
@@ -77,14 +79,19 @@ function Errors({ kitchen }: { kitchen: KitchenState }) {
   );
 }
 
-export function Kitchen({ name, onRename }: { name: string; onRename: (name: string) => void }) {
-  const kitchen = useKitchen(name, isPhone ? 'phone' : 'tablet');
+export function Kitchen() {
+  const { name, askName, asking, answer } = useIdentity();
+  const kitchen = useKitchen(name, askName, isPhone ? 'phone' : 'tablet');
   const { facts, solved, actions, due } = kitchen;
   const [view, setView] = useState<TabletView>('dishes');
 
   return (
     <div className="app">
-      <Header name={name} onRename={onRename} dinnerTime={facts?.dinnerTime ?? null} onSetDinner={actions.setDinner}
+      <Header
+        name={name}
+        onAskName={() => void askName()}
+        dinnerTime={facts?.dinnerTime ?? null}
+        onSetDinner={actions.setDinner}
         view={isPhone ? null : view}
         onViewChange={setView}
       />
@@ -103,6 +110,7 @@ export function Kitchen({ name, onRename }: { name: string; onRename: (name: str
           onAcknowledge={actions.acknowledge}
         />
       )}
+      {asking && <NamePrompt name={name} onSubmit={answer} onCancel={() => answer(null)} />}
     </div>
   );
 }
