@@ -26,3 +26,11 @@ export function todayAt(hhmm: string, now: Date): Date {
 export const minutesAgo = (minutes: number): Date => new Date(Date.now() - minutes * 60_000);
 
 export const isFuture = (date: Date): boolean => date.getTime() > Date.now();
+
+/** "45m", "2h", "3h 20m". */
+export function formatDuration(minutes: number): string {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  if (h === 0) return `${m}m`;
+  return m === 0 ? `${h}h` : `${h}h ${m}m`;
+}

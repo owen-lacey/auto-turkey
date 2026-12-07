@@ -118,3 +118,20 @@ body {
   background: var(--bg-tertiary);
   border: 1px solid var(--border-color);
 }
+
+.badge {
+  padding: 0.125rem 0.625rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: 100px;
+}
+
+.badge-claim {
+  color: var(--accent-blue);
+  background: rgba(88, 166, 255, 0.15);
+}
+
+.badge-cook {
+  color: var(--accent-orange);
+  background: rgba(240, 136, 62, 0.15);
+}

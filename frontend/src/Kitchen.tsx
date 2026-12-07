@@ -2,13 +2,17 @@ import { DinnerPicker } from './components/DinnerPicker';
 import { EarliestDinnerBanner } from './components/EarliestDinnerBanner';
 import { Header } from './components/Header';
 import { NudgeModal } from './components/NudgeModal';
+import { useState } from 'react';
 import { useKitchen } from './hooks/useKitchen';
+import type { Facts } from './types';
+import { DishListView } from './views/DishListView';
 import { GanttView } from './views/GanttView';
 import { MobileView } from './views/MobileView';
 
 const isPhone = window.location.pathname.replace(/\/+$/, '') === '/me';
 
 type KitchenState = ReturnType<typeof useKitchen>;
+export type TabletView = 'dishes' | 'timeline';
 
 function Notice({ title, detail, children }: { title: string; detail?: string; children?: React.ReactNode }) {
   return (
@@ -29,9 +33,15 @@ function Loading({ what }: { what: string }) {
   );
 }
 
-function Main({ kitchen, name }: { kitchen: KitchenState; name: string }) {
-  const { facts, factsError, plan, planError, solved, now, actions } = kitchen;
+function Main({ kitchen, name, view }: { kitchen: KitchenState; name: string; view: TabletView }) {
+  const { facts, factsError } = kitchen;
   if (!facts) return factsError ? <Notice title="Can't reach the shared kitchen" detail={factsError} /> : <Loading what="Loading…" />;
+  if (!isPhone && view === 'dishes') return <DishListView facts={facts} />;
+  return <Schedule kitchen={kitchen} facts={facts} name={name} />;
+}
+
+function Schedule({ kitchen, facts, name }: { kitchen: KitchenState; facts: Facts; name: string }) {
+  const { plan, planError, solved, now, actions } = kitchen;
   if (!facts.dinnerTime) {
     return (
       <Notice title="Set dinner time" detail="Everyone's schedule is calculated from this.">
@@ -42,8 +52,8 @@ function Main({ kitchen, name }: { kitchen: KitchenState; name: string }) {
   if (planError) return <Notice title="Couldn't calculate the plan" detail={planError} />;
   if (plan?.kind === 'impossible') return <Notice title="No plan possible" detail={plan.reason} />;
   if (!solved) return <Loading what="Calculating the plan…" />;
-  const view = { facts, plan: solved, now, name, actions };
-  return isPhone ? <MobileView {...view} /> : <GanttView {...view} />;
+  const props = { facts, plan: solved, now, name, actions };
+  return isPhone ? <MobileView {...props} /> : <GanttView {...props} />;
 }
 
 function Errors({ kitchen }: { kitchen: KitchenState }) {
@@ -70,16 +80,20 @@ function Errors({ kitchen }: { kitchen: KitchenState }) {
 export function Kitchen({ name, onRename }: { name: string; onRename: (name: string) => void }) {
   const kitchen = useKitchen(name, isPhone ? 'phone' : 'tablet');
   const { facts, solved, actions, due } = kitchen;
+  const [view, setView] = useState<TabletView>('dishes');
 
   return (
     <div className="app">
-      <Header name={name} onRename={onRename} dinnerTime={facts?.dinnerTime ?? null} onSetDinner={actions.setDinner} />
+      <Header name={name} onRename={onRename} dinnerTime={facts?.dinnerTime ?? null} onSetDinner={actions.setDinner}
+        view={isPhone ? null : view}
+        onViewChange={setView}
+      />
       <Errors kitchen={kitchen} />
       {solved?.kind === 'late' && (
         <EarliestDinnerBanner dinnerTime={solved.dinnerTime} earliestDinner={solved.earliestDinner} />
       )}
       <main className="app-main">
-        <Main kitchen={kitchen} name={name} />
+        <Main kitchen={kitchen} name={name} view={view} />
       </main>
       {facts && due.length > 0 && (
         <NudgeModal

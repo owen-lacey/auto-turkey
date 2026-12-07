@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import type { TabletView } from '../Kitchen';
 import { DinnerPicker } from './DinnerPicker';
 import './Header.css';
 
@@ -7,6 +8,9 @@ interface HeaderProps {
   onRename: (name: string) => void;
   dinnerTime: Date | null;
   onSetDinner: (at: Date) => void;
+  /** The tablet view shown; null hides the toggle. */
+  view: TabletView | null;
+  onViewChange: (view: TabletView) => void;
 }
 
 function NameBadge({ name, onRename }: Pick<HeaderProps, 'name' | 'onRename'>) {
@@ -38,12 +42,36 @@ function NameBadge({ name, onRename }: Pick<HeaderProps, 'name' | 'onRename'>) {
   );
 }
 
-export function Header({ name, onRename, dinnerTime, onSetDinner }: HeaderProps) {
+const VIEWS: [TabletView, string][] = [
+  ['dishes', 'Dishes'],
+  ['timeline', 'Timeline'],
+];
+
+function ViewToggle({ view, onViewChange }: { view: TabletView; onViewChange: (view: TabletView) => void }) {
+  return (
+    <div className="view-toggle" role="group" aria-label="View">
+      {VIEWS.map(([value, label]) => (
+        <button
+          key={value}
+          type="button"
+          className={`btn ${view === value ? 'btn-primary' : 'btn-secondary'}`}
+          aria-pressed={view === value}
+          onClick={() => onViewChange(value)}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function Header({ name, onRename, dinnerTime, onSetDinner, view, onViewChange }: HeaderProps) {
   return (
     <header className="app-header">
       <div className="header-content">
         <h1>Auto-Turkey</h1>
         <NameBadge name={name} onRename={onRename} />
+        {view && <ViewToggle view={view} onViewChange={onViewChange} />}
       </div>
       {dinnerTime && (
         <div className="dinner-info">
