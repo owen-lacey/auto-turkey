@@ -132,7 +132,7 @@ create table autoturkey_dishes (
 
 - **Undo** clears `done_*`, or `started_*` if the task isn't done.
 - **Concurrent Start**: the write is an upsert that keeps `least(existing.started_at, new.started_at)`, so the earliest start wins.
-- **Prep tasks** (`PrepTaskWhen`) use `autoturkey_task_state` with the same key scheme. They only need `done_*`.
+- **Prep tasks** use `autoturkey_task_state` with the same key scheme. They only need `done_*`.
 - **Known names** for the pickers: the distinct `*_by`, `claimed_by` and `cook` values across all tables.
 - **Shared "now"** = the max `updated_at` across `autoturkey_settings` and `autoturkey_task_state`. Claims, cooks and acks don't move the plan.
 - **RLS**: enable RLS on all three tables, with `select`/`insert`/`update`/`delete` policies for `anon`. Add the three tables to the `supabase_realtime` publication.

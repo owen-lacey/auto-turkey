@@ -4,10 +4,8 @@ import { RecipeLink } from '../components/RecipeLink';
 import { catalog } from '../data/catalog';
 import { taskStatus } from '../lib/status';
 import { formatDuration } from '../lib/time';
-import type { CatalogDish, Facts, PrepTaskWhen, TaskKey } from '../types';
+import type { CatalogDish, Facts, TaskKey } from '../types';
 import './DishListView.css';
-
-const WHEN_LABEL: Record<PrepTaskWhen, string> = { BeforeDay: 'Day before', Morning: 'Morning' };
 
 function Step({ name, detail, done }: { name: string; detail: string; done: boolean }) {
   return (
@@ -45,7 +43,7 @@ function DishCard({ dish, facts }: { dish: CatalogDish; facts: Facts }) {
       </p>
       <ol className="dish-steps">
         {dish.prep.map((p) => (
-          <Step key={p.key} name={p.taskName} detail={`Prep · ${WHEN_LABEL[p.when]}`} done={isDone(p.key)} />
+          <Step key={p.key} name={p.taskName} detail="Prep" done={isDone(p.key)} />
         ))}
         {dish.scheduled.map((t) => (
           <Step

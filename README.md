@@ -74,8 +74,7 @@ The menu and kitchen setup are configured in `frontend/src/data/dishes.json`.
       "prepTasks": [
         {
           "name": "prep",
-          "description": "Season the turkey",
-          "when": "Morning"
+          "description": "Season the turkey"
         }
       ],
       "scheduledTasks": [
@@ -107,9 +106,10 @@ Each dish can have:
 
 ### Prep Tasks
 
-| Field | Values |
-|-------|--------|
-| `when` | `"BeforeDay"` (day before), `"Morning"` (morning of), `"Anytime"` |
+| Field | Description |
+|-------|-------------|
+| `name` | Task name |
+| `description` | Optional notes |
 
 ### Scheduled Tasks
 

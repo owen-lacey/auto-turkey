@@ -29,7 +29,6 @@ function buildDish(dish: DishConfig): CatalogDish {
       dishName: dish.name,
       taskName: p.name,
       description: p.description,
-      when: p.when,
     })),
   };
 }

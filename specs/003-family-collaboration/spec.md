@@ -123,7 +123,7 @@ Each dish can have a cook: the person in the kitchen responsible for its tasks. 
 
 - One event (this Christmas). No multi-event or multi-year support.
 - Nudge acknowledgements are anonymous.
-- Prep tasks (Morning / Day before) have no planned start, so they are never nudged.
+- Prep tasks have no planned start, so they are never nudged.
 
 ## Requirements *(mandatory)*
 

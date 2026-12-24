@@ -5,12 +5,9 @@ export interface Machine {
   maxCapacity: number;
 }
 
-export type PrepTaskWhen = 'BeforeDay' | 'Morning';
-
 export interface PrepTaskConfig {
   name: string;
   description?: string;
-  when: PrepTaskWhen;
 }
 
 export interface ScheduledTaskConfig {
@@ -47,7 +44,6 @@ export interface CatalogPrepTask {
   dishName: string;
   taskName: string;
   description?: string;
-  when: PrepTaskWhen;
 }
 
 export interface CatalogDish {
