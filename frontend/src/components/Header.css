@@ -52,3 +52,10 @@
   display: flex;
   gap: 0.25rem;
 }
+
+.phone-link {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  text-decoration: none;
+}

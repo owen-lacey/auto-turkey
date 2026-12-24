@@ -1,4 +1,4 @@
-import { UserRound } from 'lucide-react';
+import { Smartphone, UserRound } from 'lucide-react';
 import type { TabletView } from '../Kitchen';
 import { DinnerPicker } from './DinnerPicker';
 import './Header.css';
@@ -58,6 +58,12 @@ export function Header({ name, onAskName, dinnerTime, onSetDinner, view, onViewC
         <h1>Auto-Turkey</h1>
         <NameBadge name={name} onAskName={onAskName} />
         {view && <ViewToggle view={view} onViewChange={onViewChange} />}
+        {view && (
+          <a className="btn btn-secondary phone-link" href="/me">
+            <Smartphone aria-hidden size={20} />
+            Phone view
+          </a>
+        )}
       </div>
       {dinnerTime && (
         <div className="dinner-info">
