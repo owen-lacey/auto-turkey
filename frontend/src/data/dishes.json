@@ -143,7 +143,28 @@
       ]
     },
     {
-      "name": "Carrots & Parsnips",
+      "name": "Carrot & Swede Mash",
+      "prepTasks": [
+        {
+          "name": "peel",
+          "description": "Peel and cut into even 2cm chunks, swede slightly smaller"
+        }
+      ],
+      "scheduledTasks": [
+        {
+          "name": "boil",
+          "durationMinutes": 25,
+          "machine": "Hob"
+        },
+        {
+          "name": "mash",
+          "durationMinutes": 10,
+          "machine": "Chef"
+        }
+      ]
+    },
+    {
+      "name": "Parsnips",
       "prepTasks": [
         {
           "name": "peel",
