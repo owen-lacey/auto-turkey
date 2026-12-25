@@ -23,6 +23,7 @@ function buildDish(dish: DishConfig): CatalogDish {
       taskName: t.name,
       durationMinutes: t.durationMinutes,
       machine: t.machine,
+      aheadMinutes: t.aheadMinutes ?? 0,
     })),
     prep: (dish.prepTasks ?? []).map((p) => ({
       key: nextKey(p.name),

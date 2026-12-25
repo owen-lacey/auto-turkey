@@ -81,6 +81,13 @@ describe('fresh plan', () => {
     }
   });
 
+  it('finishes tasks as far ahead of dinner as they ask', async () => {
+    const plan = solved(await planFor(makeFacts()));
+    for (const t of catalog.dishes.flatMap((d) => d.scheduled)) {
+      expect(task(plan.tasks, t.key).end.getTime()).toBeLessThanOrEqual(minutes(DINNER, -t.aheadMinutes).getTime());
+    }
+  });
+
   it('gives identical plans for identical facts', async () => {
     const a = await planFor(makeFacts());
     const b = await planFor(makeFacts());
@@ -112,6 +119,24 @@ describe('live recalculation', () => {
       minutes(task(fresh.tasks, 'Turkey/make stock').start, 20),
     );
     expect(task(plan.tasks, 'Turkey/rest').end).toEqual(plan.earliestDinner);
+  });
+
+  it('a slip eats into the time ahead of dinner instead of moving dinner', async () => {
+    const startedAt = minutes(DINNER, -65);
+    const others = catalog.dishes.flatMap((d) => d.scheduled).filter((t) => t.key !== 'Roast Potatoes/roast');
+    const states: Record<string, Partial<TaskState>> = Object.fromEntries(others.map((t) => [t.key, { doneAt: startedAt }]));
+    const plan = await planFor(makeFacts({ ...states, 'Roast Potatoes/roast': { startedAt } }, startedAt));
+    expect(plan.kind).toBe('onTime');
+    expect(task(solved(plan).tasks, 'Roast Potatoes/roast').end).toEqual(minutes(DINNER, -5));
+  });
+
+  it('still plans an unstarted task that can no longer finish as far ahead as it asks', async () => {
+    const now = minutes(DINNER, -65);
+    const others = catalog.dishes.flatMap((d) => d.scheduled).filter((t) => t.key !== 'Roast Potatoes/roast');
+    const states = Object.fromEntries(others.map((t) => [t.key, { doneAt: now }]));
+    const plan = await planFor(makeFacts(states, now));
+    expect(plan.kind).toBe('onTime');
+    expect(task(solved(plan).tasks, 'Roast Potatoes/roast').start).toEqual(now);
   });
 
   it('starting the turkey early stays on time with the turkey fixed', async () => {

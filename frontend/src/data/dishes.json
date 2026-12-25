@@ -9,6 +9,10 @@
       "maxCapacity": 2
     },
     {
+      "name": "Air Fryer",
+      "maxCapacity": 1
+    },
+    {
       "name": "Hob",
       "maxCapacity": 4
     },
@@ -84,9 +88,10 @@
       "name": "Vegan main",
       "scheduledTasks": [
         {
-          "name": "roast",
-          "durationMinutes": 60,
-          "machine": "Kitchen Oven"
+          "name": "roast (200°C)",
+          "durationMinutes": 30,
+          "machine": "Air Fryer",
+          "aheadMinutes": 10
         }
       ]
     },
@@ -96,7 +101,8 @@
         {
           "name": "make",
           "durationMinutes": 30,
-          "machine": "Hob"
+          "machine": "Hob",
+          "aheadMinutes": 90
         }
       ]
     },
@@ -112,12 +118,14 @@
         {
           "name": "parboil",
           "durationMinutes": 10,
-          "machine": "Hob"
+          "machine": "Hob",
+          "aheadMinutes": 180
         },
         {
           "name": "roast",
           "durationMinutes": 60,
-          "machine": "Utility Oven"
+          "machine": "Utility Oven",
+          "aheadMinutes": 10
         }
       ]
     },
@@ -133,12 +141,14 @@
         {
           "name": "boil",
           "durationMinutes": 10,
-          "machine": "Hob"
+          "machine": "Hob",
+          "aheadMinutes": 60
         },
         {
           "name": "pan-fry",
           "durationMinutes": 20,
-          "machine": "Hob"
+          "machine": "Hob",
+          "aheadMinutes": 10
         }
       ]
     },
@@ -159,7 +169,8 @@
         {
           "name": "mash",
           "durationMinutes": 10,
-          "machine": "Chef"
+          "machine": "Chef",
+          "aheadMinutes": 20
         }
       ]
     },
@@ -175,7 +186,8 @@
         {
           "name": "roast",
           "durationMinutes": 45,
-          "machine": "Utility Oven"
+          "machine": "Utility Oven",
+          "aheadMinutes": 10
         }
       ]
     },
@@ -196,7 +208,8 @@
         {
           "name": "glaze",
           "durationMinutes": 15,
-          "machine": "Utility Oven"
+          "machine": "Utility Oven",
+          "aheadMinutes": 15
         }
       ]
     },
@@ -204,9 +217,16 @@
       "name": "Vegan pigs in Blankets",
       "scheduledTasks": [
         {
-          "name": "roast",
-          "durationMinutes": 30,
-          "machine": "Utility Oven"
+          "name": "cook sausages (200°C)",
+          "durationMinutes": 10,
+          "machine": "Air Fryer",
+          "aheadMinutes": 120
+        },
+        {
+          "name": "wrap in bacon, glaze & cook (200°C)",
+          "durationMinutes": 10,
+          "machine": "Air Fryer",
+          "aheadMinutes": 40
         }
       ]
     },
@@ -265,7 +285,8 @@
         {
           "name": "grill",
           "durationMinutes": 15,
-          "machine": "Chef"
+          "machine": "Chef",
+          "aheadMinutes": 15
         }
       ]
     },

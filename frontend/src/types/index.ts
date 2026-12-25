@@ -14,6 +14,8 @@ export interface ScheduledTaskConfig {
   name: string;
   durationMinutes: number;
   machine: string | null;
+  /** Aim to finish at least this long before dinner; a slip eats into it before dinner moves. */
+  aheadMinutes?: number;
 }
 
 export interface DishConfig {
@@ -37,6 +39,7 @@ export interface CatalogTask {
   taskName: string;
   durationMinutes: number;
   machine: string | null;
+  aheadMinutes: number;
 }
 
 export interface CatalogPrepTask {

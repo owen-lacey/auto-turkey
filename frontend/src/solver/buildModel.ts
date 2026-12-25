@@ -78,18 +78,31 @@ function addMachineConstraints(model: CpModel, tasks: ModelTask[]): void {
   }
 }
 
+/** Total minutes by which pending tasks miss their `aheadMinutes` target. */
+function addShortfall(model: CpModel, pending: ModelTask[], axis: Axis, deadlineMin: number): LinearExpr {
+  return pending
+    .filter((t) => t.task.aheadMinutes > 0)
+    .reduce((sum, t) => {
+      const shortfall = model.newIntVar(0, axis.upperMin, `shortfall_${t.task.key}`);
+      model.add(shortfall.ge(t.end.plus(t.task.aheadMinutes - deadlineMin)));
+      return sum.plus(shortfall);
+    }, LinearExpr.fromConstant(0));
+}
+
 /**
- * Maximise `earliest * BIG + sum(starts)`: first push the earliest start as late as
- * possible, then every other task, so off-critical-path tasks don't jump on a re-solve.
+ * In priority order: miss the `aheadMinutes` targets by as little as possible, push the
+ * earliest start as late as possible, then every other task, so off-critical-path tasks
+ * don't jump on a re-solve.
  */
-function addLatestObjective(model: CpModel, tasks: ModelTask[], axis: Axis): void {
+function addLatestObjective(model: CpModel, tasks: ModelTask[], axis: Axis, deadlineMin: number): void {
   const pending = tasks.filter((t) => t.status === 'pending');
   if (pending.length === 0) return;
   const earliest = model.newIntVar(0, axis.upperMin, 'earliest');
   pending.forEach((t) => model.add(earliest.le(t.start)));
   const big = tasks.length * axis.upperMin + 1;
   const sumOfStarts = pending.reduce((sum, t) => sum.plus(t.start), LinearExpr.fromConstant(0));
-  model.maximize(earliest.times(big).plus(sumOfStarts));
+  const shortfall = addShortfall(model, pending, axis, deadlineMin);
+  model.maximize(shortfall.times(-big * (axis.upperMin + 1)).plus(earliest.times(big)).plus(sumOfStarts));
 }
 
 function addMakespanObjective(model: CpModel, tasks: ModelTask[], axis: Axis): IntVar {
@@ -107,6 +120,6 @@ export function buildModel(fixed: FixedStates, axis: Axis, mode: Mode): BuiltMod
     return { model, tasks, makespan: addMakespanObjective(model, tasks, axis) };
   }
   tasks.filter((t) => t.status !== 'done').forEach((t) => model.add(t.end.le(mode.deadlineMin)));
-  addLatestObjective(model, tasks, axis);
+  addLatestObjective(model, tasks, axis, mode.deadlineMin);
   return { model, tasks, makespan: null };
 }
