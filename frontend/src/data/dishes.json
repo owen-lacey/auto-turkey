@@ -243,6 +243,14 @@
           "name": "make",
           "description": "Can be made ahead"
         }
+      ],
+      "scheduledTasks": [
+        {
+          "name": "cook (170°C, temp flexible)",
+          "durationMinutes": 40,
+          "machine": "Utility Oven",
+          "aheadMinutes": 30
+        }
       ]
     },
     {
@@ -299,11 +307,6 @@
           "durationMinutes": 8,
           "machine": "Hob",
           "aheadMinutes": 75
-        },
-        {
-          "name": "roast",
-          "durationMinutes": 20,
-          "machine": "Utility Oven"
         },
         {
           "name": "grill",
