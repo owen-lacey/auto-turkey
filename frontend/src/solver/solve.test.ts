@@ -122,7 +122,7 @@ describe('live recalculation', () => {
   });
 
   it('a slip eats into the time ahead of dinner instead of moving dinner', async () => {
-    const startedAt = minutes(DINNER, -65);
+    const startedAt = minutes(DINNER, -75);
     const others = catalog.dishes.flatMap((d) => d.scheduled).filter((t) => t.key !== 'Roast Potatoes/roast');
     const states: Record<string, Partial<TaskState>> = Object.fromEntries(others.map((t) => [t.key, { doneAt: startedAt }]));
     const plan = await planFor(makeFacts({ ...states, 'Roast Potatoes/roast': { startedAt } }, startedAt));
@@ -131,7 +131,7 @@ describe('live recalculation', () => {
   });
 
   it('still plans an unstarted task that can no longer finish as far ahead as it asks', async () => {
-    const now = minutes(DINNER, -65);
+    const now = minutes(DINNER, -75);
     const others = catalog.dishes.flatMap((d) => d.scheduled).filter((t) => t.key !== 'Roast Potatoes/roast');
     const states = Object.fromEntries(others.map((t) => [t.key, { doneAt: now }]));
     const plan = await planFor(makeFacts(states, now));

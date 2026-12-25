@@ -10,7 +10,7 @@
     },
     {
       "name": "Air Fryer",
-      "maxCapacity": 1
+      "maxCapacity": 2
     },
     {
       "name": "Hob",
@@ -123,7 +123,7 @@
         },
         {
           "name": "roast",
-          "durationMinutes": 60,
+          "durationMinutes": 70,
           "machine": "Utility Oven",
           "aheadMinutes": 10
         }
@@ -140,13 +140,13 @@
       "scheduledTasks": [
         {
           "name": "boil",
-          "durationMinutes": 10,
+          "durationMinutes": 5,
           "machine": "Hob",
           "aheadMinutes": 60
         },
         {
           "name": "pan-fry",
-          "durationMinutes": 20,
+          "durationMinutes": 10,
           "machine": "Hob",
           "aheadMinutes": 10
         }
@@ -179,15 +179,20 @@
       "prepTasks": [
         {
           "name": "peel",
-          "description": "Peel and cut into batons"
+          "description": "Peel, quarter lengthways and cut out any woody core"
         }
       ],
       "scheduledTasks": [
         {
-          "name": "roast",
-          "durationMinutes": 45,
-          "machine": "Utility Oven",
-          "aheadMinutes": 10
+          "name": "roast low (160°C fan)",
+          "durationMinutes": 75,
+          "machine": "Kitchen Oven",
+          "aheadMinutes": 95
+        },
+        {
+          "name": "crisp up",
+          "durationMinutes": 10,
+          "machine": "Air Fryer"
         }
       ]
     },
@@ -247,6 +252,14 @@
           "name": "make",
           "description": "Can be made ahead"
         }
+      ],
+      "scheduledTasks": [
+        {
+          "name": "cook (200°C, vegan pigs' tray)",
+          "durationMinutes": 20,
+          "machine": "Air Fryer",
+          "aheadMinutes": 40
+        }
       ]
     },
     {
@@ -274,9 +287,19 @@
         {
           "name": "make-bechamel",
           "description": "Can be made ahead"
+        },
+        {
+          "name": "cut florets",
+          "description": "Cut the cauliflower and broccoli into even florets"
         }
       ],
       "scheduledTasks": [
+        {
+          "name": "steam",
+          "durationMinutes": 8,
+          "machine": "Hob",
+          "aheadMinutes": 75
+        },
         {
           "name": "roast",
           "durationMinutes": 20,
@@ -301,8 +324,8 @@
       "scheduledTasks": [
         {
           "name": "cook",
-          "durationMinutes": 20,
-          "machine": "Utility Oven"
+          "durationMinutes": 25,
+          "machine": "Kitchen Oven"
         }
       ]
     }
