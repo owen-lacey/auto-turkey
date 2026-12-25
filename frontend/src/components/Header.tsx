@@ -1,5 +1,5 @@
 import { Smartphone, UserRound } from 'lucide-react';
-import type { TabletView } from '../Kitchen';
+import { Link, useRoute } from 'wouter';
 import { DinnerPicker } from './DinnerPicker';
 import './Header.css';
 
@@ -8,9 +8,8 @@ interface HeaderProps {
   onAskName: () => void;
   dinnerTime: Date | null;
   onSetDinner: (at: Date) => void;
-  /** The tablet view shown; null hides the toggle. */
-  view: TabletView | null;
-  onViewChange: (view: TabletView) => void;
+  /** Show links to the tablet views and the phone view. */
+  showViews: boolean;
 }
 
 function NameBadge({ name, onAskName }: Pick<HeaderProps, 'name' | 'onAskName'>) {
@@ -28,39 +27,44 @@ function NameBadge({ name, onAskName }: Pick<HeaderProps, 'name' | 'onAskName'>)
   );
 }
 
-const VIEWS: [TabletView, string][] = [
-  ['dishes', 'Dishes'],
-  ['progress', 'Progress'],
-  ['timeline', 'Timeline'],
+const VIEWS = [
+  ['/', 'Dishes'],
+  ['/progress', 'Progress'],
+  ['/timeline', 'Timeline'],
 ];
 
-function ViewToggle({ view, onViewChange }: { view: TabletView; onViewChange: (view: TabletView) => void }) {
+function ViewLink({ href, label }: { href: string; label: string }) {
+  const [active] = useRoute(href);
   return (
-    <div className="view-toggle" role="group" aria-label="View">
-      {VIEWS.map(([value, label]) => (
-        <button
-          key={value}
-          type="button"
-          className={`btn ${view === value ? 'btn-primary' : 'btn-secondary'}`}
-          aria-pressed={view === value}
-          onClick={() => onViewChange(value)}
-        >
-          {label}
-        </button>
-      ))}
-    </div>
+    <Link
+      href={href}
+      className={`btn ${active ? 'btn-primary' : 'btn-secondary'} header-link`}
+      aria-current={active ? 'page' : undefined}
+    >
+      {label}
+    </Link>
   );
 }
 
-export function Header({ name, onAskName, dinnerTime, onSetDinner, view, onViewChange }: HeaderProps) {
+function ViewNav() {
+  return (
+    <nav className="view-nav" aria-label="View">
+      {VIEWS.map(([href, label]) => (
+        <ViewLink key={href} href={href} label={label} />
+      ))}
+    </nav>
+  );
+}
+
+export function Header({ name, onAskName, dinnerTime, onSetDinner, showViews }: HeaderProps) {
   return (
     <header className="app-header">
       <div className="header-content">
         <h1>Auto-Turkey</h1>
         <NameBadge name={name} onAskName={onAskName} />
-        {view && <ViewToggle view={view} onViewChange={onViewChange} />}
-        {view && (
-          <a className="btn btn-secondary phone-link" href="/me">
+        {showViews && <ViewNav />}
+        {showViews && (
+          <a className="btn btn-secondary header-link" href="/me">
             <Smartphone aria-hidden size={20} />
             Phone view
           </a>

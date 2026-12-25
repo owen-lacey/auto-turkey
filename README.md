@@ -42,7 +42,7 @@ cp .env.example .env.local   # then set VITE_SUPABASE_URL and VITE_SUPABASE_ANON
 npm run dev
 ```
 
-The app starts on `http://localhost:5173`. Open `/` for the tablet Gantt chart and `/me` on a phone.
+The app starts on `http://localhost:5173`. On the tablet, open `/` for dishes, `/progress` for progress or `/timeline` for the Gantt chart. Open `/me` on a phone.
 
 Other scripts: `npm test`, `npm run lint`, `npm run build`.
 
@@ -51,7 +51,7 @@ Other scripts: `npm test`, `npm run lint`, `npm run build`.
 1. Enter your name on first visit (stored on the device, attached to everything you do).
 2. Set the dinner time. Everyone's plan is calculated from it.
 3. On a phone (`/me`), tap Start and Done as you cook, claim dishes, and set who cooks what.
-4. Leave a tablet on `/`. It shows the Gantt chart and nudges when a task is due to start.
+4. Leave a tablet on `/timeline`. It shows the Gantt chart and nudges when a task is due to start.
 
 If something starts late, the plan for everything not yet started is recalculated. If dinner can no longer be met, every device shows the earliest achievable time (information only).
 

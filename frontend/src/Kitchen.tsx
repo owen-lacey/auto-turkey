@@ -3,7 +3,7 @@ import { NamePrompt } from './components/NamePrompt';
 import { EarliestDinnerBanner } from './components/EarliestDinnerBanner';
 import { Header } from './components/Header';
 import { NudgeModal } from './components/NudgeModal';
-import { useState } from 'react';
+import { Route, Switch } from 'wouter';
 import { useIdentity } from './hooks/useIdentity';
 import { useKitchen } from './hooks/useKitchen';
 import type { Facts } from './types';
@@ -15,7 +15,6 @@ import { TurkeyTailView } from './views/TurkeyTailView';
 const isPhone = window.location.pathname.replace(/\/+$/, '') === '/me';
 
 type KitchenState = ReturnType<typeof useKitchen>;
-export type TabletView = 'dishes' | 'progress' | 'timeline';
 
 function Notice({ title, detail, children }: { title: string; detail?: string; children?: React.ReactNode }) {
   return (
@@ -36,12 +35,22 @@ function Loading({ what }: { what: string }) {
   );
 }
 
-function Main({ kitchen, name, view }: { kitchen: KitchenState; name: string | null; view: TabletView }) {
+function Main({ kitchen, name }: { kitchen: KitchenState; name: string | null }) {
   const { facts, factsError } = kitchen;
   if (!facts) return factsError ? <Notice title="Can't reach the shared kitchen" detail={factsError} /> : <Loading what="Loading…" />;
-  if (!isPhone && view === 'dishes') return <DishListView facts={facts} />;
-  if (!isPhone && view === 'progress') return <TurkeyTailView facts={facts} />;
-  return <Schedule kitchen={kitchen} facts={facts} name={name} />;
+  const schedule = <Schedule kitchen={kitchen} facts={facts} name={name} />;
+  if (isPhone) return schedule;
+  return (
+    <Switch>
+      <Route path="/progress">
+        <TurkeyTailView facts={facts} />
+      </Route>
+      <Route path="/timeline">{schedule}</Route>
+      <Route>
+        <DishListView facts={facts} />
+      </Route>
+    </Switch>
+  );
 }
 
 function Schedule({ kitchen, facts, name }: { kitchen: KitchenState; facts: Facts; name: string | null }) {
@@ -85,7 +94,6 @@ export function Kitchen() {
   const { name, askName, asking, answer } = useIdentity();
   const kitchen = useKitchen(name, askName, isPhone ? 'phone' : 'tablet');
   const { facts, solved, actions, due } = kitchen;
-  const [view, setView] = useState<TabletView>('dishes');
 
   return (
     <div className="app">
@@ -94,15 +102,14 @@ export function Kitchen() {
         onAskName={() => void askName()}
         dinnerTime={facts?.dinnerTime ?? null}
         onSetDinner={actions.setDinner}
-        view={isPhone ? null : view}
-        onViewChange={setView}
+        showViews={!isPhone}
       />
       <Errors kitchen={kitchen} />
       {solved?.kind === 'late' && (
         <EarliestDinnerBanner dinnerTime={solved.dinnerTime} earliestDinner={solved.earliestDinner} />
       )}
       <main className="app-main">
-        <Main kitchen={kitchen} name={name} view={view} />
+        <Main kitchen={kitchen} name={name} />
       </main>
       {facts && due.length > 0 && (
         <NudgeModal

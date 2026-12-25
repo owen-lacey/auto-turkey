@@ -48,12 +48,12 @@
   letter-spacing: 0.1em;
 }
 
-.view-toggle {
+.view-nav {
   display: flex;
   gap: 0.25rem;
 }
 
-.phone-link {
+.header-link {
   display: inline-flex;
   gap: 0.5rem;
   align-items: center;
