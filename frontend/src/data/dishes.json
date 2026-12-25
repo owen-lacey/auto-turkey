@@ -190,6 +190,12 @@
           "aheadMinutes": 95
         },
         {
+          "name": "finish roasting (below potatoes)",
+          "durationMinutes": 30,
+          "machine": "Utility Oven",
+          "aheadMinutes": 60
+        },
+        {
           "name": "crisp up",
           "durationMinutes": 10,
           "machine": "Air Fryer"
