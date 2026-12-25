@@ -1,0 +1,146 @@
+.tail-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+}
+
+.tail {
+  width: 100%;
+  max-height: 68vh;
+}
+
+.feather {
+  cursor: pointer;
+  outline: none;
+  animation: feather-fan 0.5s ease-out backwards;
+  animation-delay: calc(var(--feather-index) * 40ms);
+}
+
+@keyframes feather-fan {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+.feather-cell {
+  fill: var(--border-color);
+  stroke: transparent;
+  stroke-width: 2;
+  transition: fill 0.6s ease-out;
+}
+
+.feather-cell.done {
+  fill: var(--accent-orange);
+  filter: drop-shadow(0 0 6px var(--accent-orange));
+}
+
+.feather-cell.started {
+  fill: var(--bg-tertiary);
+  stroke: var(--accent-orange);
+  animation: feather-pulse 2s ease-in-out infinite;
+}
+
+@keyframes feather-pulse {
+  50% {
+    stroke-opacity: 0.35;
+  }
+}
+
+.feather-label {
+  font-size: 13px;
+  fill: var(--text-secondary);
+}
+
+.feather.selected .feather-label {
+  font-weight: 700;
+  fill: var(--text-primary);
+}
+
+.feather:focus-visible .feather-label {
+  text-decoration: underline;
+}
+
+.tail-body {
+  fill: var(--bg-secondary);
+  stroke: var(--border-color);
+}
+
+.tail-percent {
+  font-size: 48px;
+  font-weight: 700;
+  fill: var(--text-primary);
+}
+
+.tail-total {
+  font-size: 13px;
+  fill: var(--text-secondary);
+}
+
+.tail-legend,
+.tail-steps {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 1.25rem;
+  font-size: 0.875rem;
+  list-style: none;
+}
+
+.tail-legend {
+  color: var(--text-secondary);
+}
+
+.tail-legend li,
+.tail-steps li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.tail-swatch {
+  width: 12px;
+  height: 12px;
+  background: var(--border-color);
+  border: 2px solid transparent;
+  border-radius: 4px;
+}
+
+.tail-swatch.done {
+  background: var(--accent-orange);
+}
+
+.tail-swatch.started {
+  background: var(--bg-tertiary);
+  border-color: var(--accent-orange);
+}
+
+.tail-detail {
+  min-height: 5rem;
+  text-align: center;
+}
+
+.tail-detail h2 {
+  font-size: 1.125rem;
+}
+
+.tail-count,
+.tail-status,
+.tail-hint {
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feather,
+  .feather-cell.started {
+    animation: none;
+  }
+
+  .feather-cell {
+    transition: none;
+  }
+}

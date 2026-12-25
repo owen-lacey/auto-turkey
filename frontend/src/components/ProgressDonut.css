@@ -1,0 +1,23 @@
+.progress-donut {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  transform: rotate(-90deg);
+}
+
+.progress-donut circle {
+  fill: none;
+  stroke: var(--border-color);
+  stroke-width: 4;
+}
+
+.progress-donut .progress-donut-fill {
+  stroke: var(--accent-orange);
+  transition: stroke-dasharray 0.6s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress-donut .progress-donut-fill {
+    transition: none;
+  }
+}

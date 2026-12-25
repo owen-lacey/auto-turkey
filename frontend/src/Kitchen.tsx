@@ -10,11 +10,12 @@ import type { Facts } from './types';
 import { DishListView } from './views/DishListView';
 import { GanttView } from './views/GanttView';
 import { MobileView } from './views/MobileView';
+import { TurkeyTailView } from './views/TurkeyTailView';
 
 const isPhone = window.location.pathname.replace(/\/+$/, '') === '/me';
 
 type KitchenState = ReturnType<typeof useKitchen>;
-export type TabletView = 'dishes' | 'timeline';
+export type TabletView = 'dishes' | 'progress' | 'timeline';
 
 function Notice({ title, detail, children }: { title: string; detail?: string; children?: React.ReactNode }) {
   return (
@@ -39,6 +40,7 @@ function Main({ kitchen, name, view }: { kitchen: KitchenState; name: string | n
   const { facts, factsError } = kitchen;
   if (!facts) return factsError ? <Notice title="Can't reach the shared kitchen" detail={factsError} /> : <Loading what="Loading…" />;
   if (!isPhone && view === 'dishes') return <DishListView facts={facts} />;
+  if (!isPhone && view === 'progress') return <TurkeyTailView facts={facts} />;
   return <Schedule kitchen={kitchen} facts={facts} name={name} />;
 }
 

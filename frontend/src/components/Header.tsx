@@ -30,6 +30,7 @@ function NameBadge({ name, onAskName }: Pick<HeaderProps, 'name' | 'onAskName'>)
 
 const VIEWS: [TabletView, string][] = [
   ['dishes', 'Dishes'],
+  ['progress', 'Progress'],
   ['timeline', 'Timeline'],
 ];
 

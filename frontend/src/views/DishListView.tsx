@@ -1,7 +1,9 @@
 import type { CSSProperties } from 'react';
 import { getDishColor } from '../components/GanttChart/dishColors';
+import { ProgressDonut } from '../components/ProgressDonut';
 import { RecipeLink } from '../components/RecipeLink';
 import { catalog } from '../data/catalog';
+import { countDone, dishSteps } from '../lib/progress';
 import { taskStatus } from '../lib/status';
 import { formatDuration } from '../lib/time';
 import type { CatalogDish, Facts, TaskKey } from '../types';
@@ -19,8 +21,8 @@ function Step({ name, detail, done }: { name: string; detail: string; done: bool
 function DishCard({ dish, facts }: { dish: CatalogDish; facts: Facts }) {
   const { claimedBy, cook } = facts.dishes.get(dish.name) ?? { claimedBy: null, cook: null };
   const isDone = (key: TaskKey) => taskStatus(facts.taskStates.get(key)) === 'done';
-  const steps = [...dish.prep, ...dish.scheduled];
-  const doneCount = steps.filter((s) => isDone(s.key)).length;
+  const steps = dishSteps(dish, facts);
+  const doneCount = countDone(steps);
   const cookingMinutes = dish.scheduled.reduce((sum, t) => sum + t.durationMinutes, 0);
   const machines = [...new Set(dish.scheduled.flatMap((t) => (t.machine ? [t.machine] : [])))];
   // Same colours as the timeline; dishes with nothing on the timeline get none.
@@ -35,6 +37,7 @@ function DishCard({ dish, facts }: { dish: CatalogDish; facts: Facts }) {
         {cook && <span className="badge badge-cook">Cook: {cook}</span>}
         <span className="dish-card-progress">
           {doneCount}/{steps.length} done
+          <ProgressDonut done={doneCount} total={steps.length} />
         </span>
       </div>
       <p className="dish-card-meta">

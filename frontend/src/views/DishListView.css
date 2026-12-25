@@ -30,6 +30,9 @@
 }
 
 .dish-card-progress {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   margin-left: auto;
   font-size: 0.75rem;
   color: var(--text-muted);
