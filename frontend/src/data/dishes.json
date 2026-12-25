@@ -6,7 +6,7 @@
     },
     {
       "name": "Utility Oven",
-      "maxCapacity": 2
+      "maxCapacity": 3
     },
     {
       "name": "Air Fryer",
@@ -90,7 +90,7 @@
         {
           "name": "roast (200°C)",
           "durationMinutes": 30,
-          "machine": "Air Fryer",
+          "machine": "Utility Oven",
           "aheadMinutes": 10
         }
       ]
@@ -191,7 +191,7 @@
         },
         {
           "name": "finish roasting (below potatoes)",
-          "durationMinutes": 30,
+          "durationMinutes": 45,
           "machine": "Utility Oven",
           "aheadMinutes": 60
         },
