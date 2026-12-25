@@ -39,14 +39,23 @@ function hourLabels(range: { start: Date; end: Date }): Date[] {
   return labels;
 }
 
-function DishKey({ facts }: Pick<ViewProps, 'facts'>) {
+interface DishKeyProps extends Pick<ViewProps, 'facts'> {
+  onHoverDish: (dishName: string | null) => void;
+}
+
+function DishKey({ facts, onHoverDish }: DishKeyProps) {
   const onChart = new Set(catalog.dishes.filter((d) => d.scheduled.length > 0).map((d) => d.name));
   return (
     <ul className="dish-key">
       {catalog.dishes.map((dish) => {
         const { claimedBy, cook } = facts.dishes.get(dish.name) ?? { claimedBy: null, cook: null };
         return (
-          <li key={dish.name} className="dish-key-item">
+          <li
+            key={dish.name}
+            className="dish-key-item"
+            onMouseEnter={() => onHoverDish(dish.name)}
+            onMouseLeave={() => onHoverDish(null)}
+          >
             {onChart.has(dish.name) && (
               <span className="dish-key-swatch" style={{ background: getDishColor(dish.name).border }} />
             )}
@@ -111,7 +120,7 @@ export function GanttView({ facts, plan, now }: ViewProps) {
         </div>
       </div>
 
-      <DishKey facts={facts} />
+      <DishKey facts={facts} onHoverDish={setHoveredDish} />
     </section>
   );
 }
